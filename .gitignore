@@ -1,0 +1,11 @@
+# 打包产物（npm pack 生成的 .tgz 不入库）
+*.tgz
+dist/
+
+# 依赖与系统垃圾
+node_modules/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+*.tmp

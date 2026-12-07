@@ -1,0 +1,43 @@
+{
+  "name": "dsh-t100-platform",
+  "version": "1.4.10",
+  "private": true,
+  "description": "T100 资料平台：料号附件查询/下载、cinq008 报表获取与分析、报表 BI 看板。工作空间可在面板中设置，默认 G:\\\\dsh-pro\\\\t100，不跟随对话工作区。",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node tests/host-smoke.mjs && node tests/host-scan.mjs && node tests/render-smoke.mjs && node tests/job-smoke.mjs && node tests/runner-smoke.mjs && node tests/delete-smoke.mjs && node tests/scan-smoke.mjs && node tests/path-migration.mjs && node tests/bi-prompt-smoke.mjs && node tests/bi-render-smoke.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "sessions"
+      ]
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "t100",
+    "cinq008",
+    "bi"
+  ],
+  "license": "UNLICENSED"
+}
