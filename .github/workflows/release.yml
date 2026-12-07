@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax check
+        run: |
+          node --check client.js
+          node --check index.js
+
+      - name: Offline smoke tests
+        run: npm test
+
+      - name: Version consistency
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          BUILD_VERSION=$(node -e "const s=require('fs').readFileSync('index.js','utf8');const m=s.match(/BUILD\s*=\s*'([^']+)'/);process.stdout.write(m?m[1]:'')")
+          echo "package.json = $PKG_VERSION"
+          echo "index.js BUILD = $BUILD_VERSION"
+          test "$PKG_VERSION" = "$BUILD_VERSION"
+
+      - name: Pack
+        run: |
+          npm pack
+          ls -l ./*.tgz
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: '*.tgz'
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+
+      - name: Summary
+        run: |
+          {
+            echo "### T100 资料平台插件已发布"
+            echo
+            echo "- 版本：$(node -p "require('./package.json').version")"
+            echo "- 安装包：\`$(ls *.tgz)\`"
+            echo
+            echo "安装：在 DSH 里用 \`plugin_manager install_bundle <本 release 的 .tgz 路径>\`，然后刷新页面（F5）。"
+            echo "首次使用请在面板顶部「T100 工作空间」点「更改」，填自己的 T100 数据根目录。"
+          } >> "$GITHUB_STEP_SUMMARY"

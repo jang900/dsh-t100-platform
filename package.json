@@ -2,7 +2,7 @@
   "name": "dsh-t100-platform",
   "version": "1.4.10",
   "private": true,
-  "description": "T100 资料平台：料号附件查询/下载、cinq008 报表获取与分析、报表 BI 看板。工作空间可在面板中设置，默认 G:\\\\dsh-pro\\\\t100，不跟随对话工作区。",
+  "description": "T100 资料平台：料号附件查询/下载、cinq008 报表获取与分析、报表 BI 看板。T100 工作空间由使用者在面板中设置（无内置默认路径），不跟随对话工作区。",
   "type": "module",
   "exports": {
     ".": "./index.js",
