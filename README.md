@@ -78,6 +78,48 @@ BI 页签里还有独立的「分析内容文件夹」「模板文件夹」「�
 - 面板标题依赖 DSH 的 locale 机制；本包未附带 `locale/*.json`，因此在部分版本上标题会回退成包名 `dsh-t100-platform`。
 - 未附带类型声明与打包步骤：`client.js` 是手写的 `__ModuleLoader__.load({ factory })` 形式，改完刷新页面即可生效。
 
+## 脚本（scripts/）
+
+三个脚本覆盖「装 → 发」全流程，仓库里可直接用。
+
+| 脚本 | 作用 |
+| --- | --- |
+| `node scripts/bump.mjs <x.y.z>` | 把版本同时写进 `package.json` 的 `version` 与 `index.js` 的 `BUILD` |
+| `node scripts/bump.mjs <x.y.z> <repoDir>` | 同上，指定仓库目录 |
+
+### 发版：`scripts/release.ps1`
+
+一条命令完成 **改版本 → 校验 → 提交 → 打 tag → 推送**，打 tag 会触发 `Release` 工作流生成 `.tgz` 附件。
+
+```powershell
+# Windows 默认禁止运行未签名脚本，用这个方式调用
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\release.ps1 1.4.11
+
+# 常用变体
+.\scripts\release.ps1 1.5.0 -Message "feat: 定向BI 支持自定义模板目录"
+.\scripts\release.ps1 1.4.12 -DryRun      # 只打印将执行的命令
+.\scripts\release.ps1 1.4.12 -NoPack      # 跳过本地 npm pack
+.\scripts\release.ps1 1.4.12 -NoPush      # 只在本地提交+打 tag，不推送
+.\scripts\release.ps1 1.4.12 -Force       # 允许同版本号 / 无改动 / 覆盖已有 tag
+```
+
+脚本会依次做：仓库与分支检查 → 版本同步 → `node --check client.js index.js` → `npm test` → `npm pack` 到 `../dist` 并打印 SHA256 → `git add -A`、`commit`、附注 tag → `push` + `push origin vX.Y.Z`，最后打印提交哈希、tag 对象和 Release 链接。任何一步失败都会停下并说明原因。
+
+### 安装：`scripts/install.ps1`
+
+把插件装进本机某个 DSH profile（默认 `desktop`，即 `~/.dsh/profiles/desktop`）。
+
+```powershell
+.\scripts\install.ps1                 # 目录链接方式（指向本仓库，改代码即时生效，适合开发）
+.\scripts\install.ps1 -Profile web    # 装到另一个 profile
+.\scripts\install.ps1 -FromTarball    # 用 dist 下最新的 .tgz 做「复制安装」（适合分享包到手）
+.\scripts\install.ps1 -Tarball .\dist\dsh-t100-platform-1.4.10.tgz
+.\scripts\install.ps1 -Status         # 只看当前装了什么
+.\scripts\install.ps1 -Uninstall      # 卸载（链接方式只删链接，不删源码）
+```
+
+装完需要**重启 DSH** 让 Host 半（`index.js`）加载，客户端界面 F5 刷新即可。
+
 ## 版本
 
 - 插件版本见 `package.json`（Host 侧 `/api/dsh-t100-platform/status` 返回的 `build` 与之一致）。
